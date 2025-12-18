@@ -1,1279 +1,965 @@
-# Component
+# 컴포넌트 응용 화면 구성
 
-- https://reactnative.dev/docs/0.72/components-and-apis
-- 참고로 scss, css 는 사용하지 않습니다.
-- emotion 은 별도의 적용과정이 필요하다.
+- `/src/screens/ProfileScreen.tsx 파일` 생성
+
+```tsx
+import React from 'react';
+import {SafeAreaView, Text, View} from 'react-native';
+
+function ProfileScreen() {
+  return (
+    <SafeAreaView>
+      <View>
+        <Text>Profile Screen</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export default ProfileScreen;
+```
+
+- /src/navigations/ScreenStackNavigator.tsx 수정
+
+```tsx
+import {createStackNavigator} from '@react-navigation/stack';
+import React from 'react';
+import HomeScreen from '../screens/HomeScreen';
+import AboutScreen from '../screens/AboutScreen';
+import WebViewScreen from '../screens/WebViewScreen';
+import ProfileScreen from '../screens/ProfileScreen';
+
+const ScreenStackNavigator = () => {
+  // screen 스택에 대한 정보관리
+  // 관례상 변수명을 Stack 으로 한다.(참조)
+  const Stack = createStackNavigator();
+  return (
+    <Stack.Navigator>
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="About" component={AboutScreen} />
+      <Stack.Screen name="WebView" component={WebViewScreen} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+    </Stack.Navigator>
+  );
+};
+
+export default ScreenStackNavigator;
+```
+
+- /src/screens/HomeScreen.tsx
+
+```tsx
+import React from 'react';
+import {Button, SafeAreaView, StyleSheet, Text, View} from 'react-native';
+
+const HomeScreen = ({navigation}: {navigation: any}): JSX.Element => {
+  return (
+    <SafeAreaView style={styles.container}>
+      <View>
+        <Text>Home Screen</Text>
+        <Button
+          title={'About 로 이동'}
+          onPress={() => navigation.navigate('About')}
+        />
+        <Button
+          title={'WebView 로 이동'}
+          onPress={() => navigation.navigate('WebView')}
+        />
+        <Button
+          title={'Profile 로 이동'}
+          onPress={() => navigation.navigate('Profile')}
+        />
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// css
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});
+
+export default HomeScreen;
+```
 
 ```bash
 npm start
-```
-
-```bash
 a
 ```
 
-## View
+# 컴포넌트 기본 구성
 
-- html 의 div 의 역할을 수행함.
-- View 는 css 로 모양, 너비 등등을 셋팅한다.
-- View 는 옵션으로 style 이 있음.
-- 아래는 인라인 스타일
+## 1. 기본 화면 구성은 SafeAreaView 부터 셋팅하자.
 
 ```tsx
 import React from 'react';
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 
-const AboutScreen = (): JSX.Element => {
+function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
-      <View
-        style={{
-          padding: 20,
-          backgroundColor: 'green',
-          margin: 10,
-          borderWidth: 2,
-          borderRadius: 10,
-          borderColor: '#ff0000',
-          width: 100,
-          height: 200,
-        }}
-      />
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-export default AboutScreen;
-```
-
-- 아래는 객체 변수 정의 스타일
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewStyle} />
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    padding: 20,
-    backgroundColor: 'green',
-    margin: 10,
-    borderWidth: 2,
-    borderRadius: 10,
-    borderColor: '#ff0000',
-    width: 100,
-    height: 200,
-  },
-});
-export default AboutScreen;
-```
-
-- 일반적인 구성 : flex 를 많이 활용합니다.
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewStyle}>
-        <Text>안녕하세요.</Text>
-        <Text>안녕하세요.</Text>
+      <View>
+        <Text>Profile Screen</Text>
       </View>
-      <View style={styles.viewStyle2} />
     </SafeAreaView>
   );
-};
-// css
+}
+
 const styles = StyleSheet.create({
+  // 전체 너비 차지
   container: {
     flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'yellow',
-  },
-  viewStyle2: {
-    flex: 2,
-    backgroundColor: 'orange',
+    backgroundColor: '#fff',
   },
 });
-export default AboutScreen;
+
+export default ProfileScreen;
 ```
 
-## Text
-
-- 글자를 보여주는 컴포넌트
-- 겹침이 가능하다.
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewStyle}>
-        <Text>안녕하세요.</Text>
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-});
-export default AboutScreen;
-```
-
-- numberOfLines : 글의 행수
-- ellipsizeMode : 말줄임 표현 (기본 tail)
-- ellipsizeMode 는 numberOfLines 이 1인 경우 정상 작동함.
-- ellipsizeMode 는 numberOfLines 이 2이상인 경우 tail.
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewStyle}>
-        <Text style={styles.text} numberOfLines={1} ellipsizeMode="tail">
-          Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quidem ipsa,
-          velit, quos modi quaerat tempore assumenda, quam magni accusantium
-          mollitia error distinctio voluptatem dolor perspiciatis? Odio soluta
-          illo quibusdam asperiores!
-        </Text>
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  text: {
-    fontSize: 14,
-    color: 'red',
-    fontWeight: 'bold',
-  },
-});
-export default AboutScreen;
-```
-
-- onPress
-
-```tsx
-<Text
-  style={styles.text}
-  numberOfLines={1}
-  ellipsizeMode="tail"
-  onPress={() => Alert.alert('클릭')}>
-  Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quidem ipsa, velit,
-  quos modi quaerat tempore assumenda, quam magni accusantium mollitia error
-  distinctio voluptatem dolor perspiciatis? Odio soluta illo quibusdam
-  asperiores!
-</Text>
-```
-
-- selectable: 드래그 해서 복사 가능하도록
-
-```tsx
-<Text
-  style={styles.text}
-  numberOfLines={1}
-  ellipsizeMode="tail"
-  // onPress={() => Alert.alert('클릭')}
-  selectable>
-  Lorem, ipsum dolor sit amet consectetur adipisicing elit. Quidem ipsa, velit,
-  quos modi quaerat tempore assumenda, quam magni accusantium mollitia error
-  distinctio voluptatem dolor perspiciatis? Odio soluta illo quibusdam
-  asperiores!
-</Text>
-```
-
-- Text 중첩
-
-```tsx
-<Text
-  style={styles.text}
-  numberOfLines={1}
-  ellipsizeMode="tail"
-  // onPress={() => Alert.alert('클릭')}
-  selectable>
-  Lorem, ipsum dolor <Text style={{color: 'green'}}>sit amet</Text> consectetur
-  adipisicing elit. Quidem ipsa, velit, quos modi quaerat tempore assumenda,
-  quam magni accusantium mollitia error distinctio voluptatem dolor
-  perspiciatis? Odio soluta illo quibusdam asperiores!
-</Text>
-```
-
-## TextInput
-
-- 글자 입력창
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StyleSheet, TextInput, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewStyle}>
-        <TextInput style={styles.input} />
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-- placeholder : 안내문
-- value : 값
-- `onChangeText` : 텍스트 변경시 처리
+## 2. 프로필 스크린 만들어보기
 
 ```tsx
 import React, {useState} from 'react';
-import {SafeAreaView, StyleSheet, Text, TextInput, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  const [name, setName] = useState<string>('');
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewStyle}>
-        <TextInput
-          style={styles.input}
-          placeholder="이름을 입력하세요"
-          value={name}
-          onChangeText={setName}
-        />
-        <Text>{name}</Text>
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-- secureTextEntry : 입력값을 ... 처리
-
-```tsx
-<TextInput
-  style={styles.input}
-  placeholder="비밀번호를 입력하세요"
-  secureTextEntry={true}
-/>
-```
-
-- keyboardType : 키패드 타입 정의
-
-```tsx
-<TextInput
-  style={styles.input}
-  placeholder="숫자 키패드를 띄우기"
-  keyboardType="numeric"
-/>
-```
-
-- multiline : 여러줄 입력
-
-```tsx
-<TextInput
-  style={styles.input}
-  placeholder="일반 키패드를 띄우기"
-  keyboardType="default"
-  multiline={true}
-/>
-```
-
-- maxLength: 최대 글자수
-
-```tsx
-<TextInput style={styles.input} placeholder="10자 제한" maxLength={10} />
-```
-
-- autoCapitalize : 자동 대문자시작
-
-```tsx
-<TextInput
-  style={styles.input}
-  placeholder="대문자 시작(Capitalize)"
-  autoCapitalize="words"
-/>
-```
-
-- returnKeyType/ onSubmitEditing : 엔터키 처리
-
-```tsx
-<TextInput
-  style={styles.input}
-  placeholder="대문자 시작(Capitalize)"
-  autoCapitalize="words"
-  returnKeyType="done"
-  onSubmitEditing={() => Alert.alert('엔터키')}
-/>
-```
-
-## Button
-
-- 기본 버튼
-
-```tsx
-<Button title="클릭" onPress={() => Alert.alert('클릭')} />
-```
-
-- title : 버튼 글자
-- onPress : 이벤트 실행
-- color : 버튼 색상 (iOS 에서는 글자 색상)
-- disabled : 버튼 활성/비활성
-
-```tsx
-<Button
-  title="클릭"
-  onPress={() => Alert.alert('클릭')}
-  color={'red'}
-  disabled={true}
-/>
-```
-
-- Button 은 `style` Props 가 존재하지 않으므로 css 적용 불가
-- CSS 적용을 한 버튼은 다른 컴포넌트로 대체(`TouchableOpacity, Pressable`)
-
-## Image
-
-- http 경로로 이미지 출력
-
-```tsx
-<Image
-  style={{width: 200, height: 200}}
-  source={{uri: 'https://picsum.photos/200/300?random=1'}}
-/>
-```
-
-- local 즉, /assets 폴더에서 이미지 출력하기 : require 사용
-
-```tsx
-<Image
-  style={{width: 200, height: 200}}
-  source={require('../../assets/test.jpg')}
-/>
-```
-
-- resizeMode : 이미지 채우기
-  - cover : 꽉 채우기
-  - contain : 이미지가 영역에서 잘려지면 안됨. 너비, 높이 조절
-  - center : 이미지 영역에서 잘리지 않고 가운데 정렬
-  - repeat : 이미지 반복
-  - stretch : 늘려서 채움
-
-```tsx
-<Image
-  style={{width: 200, height: 200}}
-  source={{uri: 'https://picsum.photos/200/300?random=1'}}
-  resizeMode="cover"
-/>
-```
-
-- onError : 이미지 로딩 실패
-- onLoadStart : 이미지 로딩 시작
-- onLoadEnd : 이미지 로딩 완료
-
-```tsx
-<Image
-  style={{width: 200, height: 200, borderRadius: 50}}
-  source={{uri: 'https://picsum.photos/200/300?random=1'}}
-  resizeMode="cover"
-  onError={() => Alert.alert('로딩실패')}
-  onLoadEnd={() => console.log('이미지로딩완료')}
-  onLoadStart={() => console.log('이미지로딩 시작')}
-  blurRadius={0}
-/>
-```
-
-- blurRadius : 블러 이미지 만들기
-
-```tsx
-<Image
-  style={{width: 200, height: 200}}
-  source={{uri: 'https://picsum.photos/200/300?random=1'}}
-  resizeMode="cover"
-  onError={() => Alert.alert('로딩실패')}
-  blurRadius={5}
-/>
-```
-
-## ScrollView
-
-- 내용이 너무 길어서 한 화면에 다 보여지지 않는 경우 스크롤 활용
-
-```tsx
-import React, {useState} from 'react';
+import {Alert} from 'react-native';
 import {
-  Alert,
+  Button,
   Image,
   SafeAreaView,
   StyleSheet,
-  View,
-  ScrollView,
   Text,
+  TextInput,
+  View,
 } from 'react-native';
 
-const AboutScreen = (): JSX.Element => {
-  const [name, setName] = useState<string>('');
+function ProfileScreen() {
+  const [name, setName] = useState('');
+  const [introduce, setIntroduce] = useState('');
+  const [submitted, setSubmmited] = useState(false);
+
+  const handlePress = () => {
+    if (name.trim() === '' || introduce.trim() === '') {
+      Alert.alert('입력 오류', '이름과 소개를 입력해주세요.', [{text: '확인'}]);
+      return;
+    }
+    setSubmmited(true);
+    Alert.alert('환영합니다.', `${name}님 환영합니다.`, [{text: '확인'}]);
+  };
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{height: 100, backgroundColor: 'yellow'}}>
-        <ScrollView>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-          <Text>내용입니다.</Text>
-        </ScrollView>
+      <View style={[styles.container, {width: '100%'}]}>
+        {/* 로컬 이미지는 require 사용 */}
+        <Image
+          source={{uri: 'https://picsum.photos/200/300?random=1'}}
+          style={styles.image}
+        />
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+          placeholder="이름을 입력하세요."
+        />
+        <TextInput
+          style={styles.input}
+          value={introduce}
+          onChangeText={setIntroduce}
+          multiline
+          placeholder="자기소개를 입력하세요."
+        />
+        <Button title="나의 프로필" onPress={handlePress} />
+
+        {submitted && (
+          <View style={styles.resultBox}>
+            <Text style={styles.resultText}>{name}</Text>
+            <Text style={styles.resultText}>{introduce}</Text>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
-};
-// css
+}
+
 const styles = StyleSheet.create({
+  // 전체 너비 차지
   container: {
     flex: 1,
+    alignItems: 'center',
+    backgroundColor: '#fff',
   },
-  viewStyle: {
-    flex: 1,
+  image: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    marginBottom: 20,
+    borderWidth: 2,
+    borderColor: '#ccc',
   },
   input: {
+    width: '90%',
     borderWidth: 1,
-    padding: 10,
-    margin: 5,
+    borderColor: '#ccc',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 15,
+    backgroundColor: '#fff',
+  },
+  resultBox: {
+    marginTop: 30,
+    alignItems: 'center',
+  },
+  resultText: {
+    fontSize: 16,
+    marginTop: 5,
+    color: '#333',
   },
 });
-export default AboutScreen;
+
+export default ProfileScreen;
 ```
 
-- horizontal : 가로 스크롤
-
-```tsx
-<ScrollView horizontal>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-</ScrollView>
-```
-
-- scrollEnabled : 스크롤막기
-
-```tsx
-<ScrollView scrollEnabled={false}>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-</ScrollView>
-```
-
-- onScroll / scrollEventThrottle(이벤트발생빈도) : 스크롤 이벤트 처리
-
-```tsx
-<ScrollView
-  onScroll={event => console.log(event.nativeEvent.contentOffset.y)}
-  scrollEventThrottle={16}>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-</ScrollView>
-```
-
-- contentContainerStyle : 스크롤 안쪽 스타일시트 설정
-
-```tsx
-<ScrollView
-  contentContainerStyle={{
-    padding: 20,
-    margin: 20,
-    alignItems: 'center',
-    backgroundColor: 'skyblue',
-  }}>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-  <Text>내용입니다.</Text>
-</ScrollView>
-```
-
-- refreshControl : 새로 고침 기능
+## 3. 오늘 할일 체크 리스트 만들기
 
 ```tsx
 import React, {useState} from 'react';
 import {
-  RefreshControl,
+  FlatList,
   SafeAreaView,
-  ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
+  TouchableOpacity,
+  Alert,
 } from 'react-native';
 
-const AboutScreen = (): JSX.Element => {
-  const [refreshing, setRefreshing] = useState<boolean>(false);
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={{height: 100, backgroundColor: 'yellow'}}>
-        <ScrollView
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                setTimeout(() => setRefreshing(false), 2000);
-              }}
-            />
-          }>
-          <Text>아래로 당기면 새로고침 실행</Text>
-        </ScrollView>
-      </View>
-    </SafeAreaView>
-  );
+type Task = {
+  id: string;
+  title: string;
+  done: boolean;
 };
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
 
-- showsVerticalScrollIndicator : 스크롤바 숨기기
+export default function ProfileScreen() {
+  // 할일 데이터 state
+  const [tasks, setTasks] = useState<Task[]>([
+    {id: '1', title: '아침 먹기', done: true},
+    {id: '2', title: '점심 먹기', done: false},
+    {id: '3', title: '저녁 먹기', done: false},
+  ]);
 
-```tsx
-showsVerticalScrollIndicator={true}
-```
+  // 할일 목록중  state의 done 변경
+  const toggleSwitch = (id: string) => {
+    setTasks(prev =>
+      prev.map(item => (item.id === id ? {...item, done: !item.done} : item)),
+    );
+  };
 
-## 버튼말고 `TouchableOpacity`
-
-- Button 은 css 작업이 불가함. (style props가 없어서)
-- 다양한 css 용 Button 은 TouchableOpacity 활용
-
-```tsx
-<TouchableOpacity onPress={() => Alert.alert('버튼클릭')}>
-  <Text>버튼입니다</Text>
-</TouchableOpacity>
-```
-
-- style, activeOpacity : 스타일 작업
-
-```tsx
-<TouchableOpacity
-  onPress={() => Alert.alert('버튼클릭')}
-  style={{
-    backgroundColor: 'skyblue',
-    padding: 10,
-    borderRadius: 10,
-  }}
-  activeOpacity={0.8}>
-  <Text>버튼입니다</Text>
-</TouchableOpacity>
-```
-
-- onLongPress : 사용자가 길게 눌렀을 때 처리
-
-```tsx
-<TouchableOpacity
-  onPress={() => Alert.alert('버튼클릭')}
-  onLongPress={() => Alert.alert('버튼 길게 클릭')}>
-  <Text>버튼입니다</Text>
-</TouchableOpacity>
-```
-
-- hitSlop : 터치 영역을 강제로 넓히기
-
-```tsx
-<TouchableOpacity
-  onPress={() => Alert.alert('버튼클릭')}
-  hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
-  <Text style={{backgroundColor: 'red'}}>버튼입니다</Text>
-</TouchableOpacity>
-```
-
-- disabled : 비활성화
-
-```tsx
-<TouchableOpacity
-  disabled={true}
-  onPress={() => Alert.alert('버튼클릭')}
-  hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
-  <Text style={{backgroundColor: 'red'}}>버튼입니다</Text>
-</TouchableOpacity>
-```
-
-## FlatList
-
-- ScrollView 와는 다르게 화면에 보이는 목록만 갱신
-- ScrollView 는 전체 데이터를 한번에 랜더링 한다,
-- FlatList 는 화면에 보이는 것만 랜더링한다.
-- FlatList 가 훨씬 성능이 좋다.
-- 많은 목록에서 효율적으로 관리가 가능하다.
-
-- data : 보여줄 데이터 `배열`
-- renderItem : `함수`로서 각 아이템의 형태를 지정한다.
-- keyExtractor : `함수`로서 각 항목에 고유 키를 지정한다.
-
-```tsx
-import React from 'react';
-import {FlatList, SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  const data = [
-    {id: 1, title: '사과'},
-    {id: 2, title: '딸기'},
-    {id: 3, title: '배'},
-  ];
-  return (
-    <SafeAreaView style={styles.container}>
-      <View>
-        <FlatList
-          data={data}
-          renderItem={({item}) => <Text>{item.title}</Text>}
-          keyExtractor={item => item.id.toString()}
-        />
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-- horizontal : 가로 스크롤 옵션
-
-```tsx
-<FlatList
-  horizontal
-  data={data}
-  renderItem={({item}) => <Text>{item.title}</Text>}
-  keyExtractor={item => item.id.toString()}
-/>
-```
-
-- ListHeaderComponent,ListFooterComponent, ItemSeparatorComponent, ListEmptyComponent : 구분선, 헤더, 푸터, 자료가 없을 때
-
-```tsx
-<FlatList
-  data={[]}
-  renderItem={({item}) => <Text>{item.title}</Text>}
-  keyExtractor={item => item.id.toString()}
-  ListHeaderComponent={
-    <Text style={{fontSize: 20, backgroundColor: 'red'}}>과일 목록</Text>
-  }
-  ListFooterComponent={
-    <Text style={{fontSize: 20, backgroundColor: 'green'}}>하단</Text>
-  }
-  ItemSeparatorComponent={() => (
-    <View
-      style={{
-        height: 1,
-        backgroundColor: 'blue',
-        marginTop: 3,
-        marginBottom: 3,
-      }}
-    />
-  )}
-  ListEmptyComponent={<Text>데이터가 없습니다.</Text>}
-/>
-```
-
-- numColumns : 그리드 리스트 : 재 실행하여서 확인 필요
-
-```tsx
-<FlatList
-  numColumns={2}
-  data={data}
-  renderItem={({item}) => (
-    <View style={{flex: 1, margin: 10}}>
-      <Text>{item.title}</Text>
+  const renderItem = ({item}: {item: Task}) => (
+    <View style={styles.itemRow}>
+      <Text style={[styles.itemText, item.done && styles.checkedText]}>
+        {item.done ? '✔' : '✘'} {item.title}
+      </Text>
+      <Switch
+        value={item.done}
+        onValueChange={() => toggleSwitch(item.id)}
+        thumbColor={item.done ? 'orange' : 'gray'}
+        trackColor={{false: '#ccc', true: 'green'}}
+      />
     </View>
-  )}
-  keyExtractor={item => item.id.toString()}
-/>
-```
+  );
 
-- refreshing, onRefresh : 새로 고침
-
-```tsx
-import React, {useState} from 'react';
-import {FlatList, SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  const data = [
-    {id: 1, title: '사과'},
-    {id: 2, title: '딸기'},
-    {id: 3, title: '배'},
-    {id: 4, title: '참외'},
-  ];
-  const [refreshing, setRefreshing] = useState(false);
   return (
     <SafeAreaView style={styles.container}>
-      <View>
+      <View style={styles.viewContainer}>
+        <Text style={styles.title}>할일체크리스트</Text>
+        {/* 목록 출력 */}
         <FlatList
-          data={data}
-          renderItem={({item}) => (
-            <View style={{flex: 1, margin: 10}}>
-              <Text>{item.title}</Text>
-            </View>
-          )}
-          keyExtractor={item => item.id.toString()}
-          refreshing={refreshing}
-          onRefresh={() => {
-            setRefreshing(true);
-            setTimeout(() => setRefreshing(false), 2000);
-          }}
+          data={tasks}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
         />
+
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => Alert.alert('오늘도 화이팅하세요. ^^')}
+          onPressIn={() => console.log('onPressIn')}
+          onPressOut={() => console.log('onPressOut')}>
+          <Text style={styles.buttonText}>메시지 보내기</Text>
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
-};
-// css
+}
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    width: '100%',
   },
-  viewStyle: {
+  viewContainer: {
     flex: 1,
+    width: '100%',
+    padding: 30,
+    backgroundColor: '#f2f2f2',
   },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
+  title: {
+    fontSize: 22,
+    marginBottom: 20,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  itemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    backgroundColor: '#fff',
+    borderRadius: 8,
+  },
+  itemText: {
+    fontSize: 18,
+  },
+  checkedText: {
+    textDecorationLine: 'line-through',
+    color: 'gray',
+  },
+  separator: {
+    height: 5,
+    backgroundColor: '#f2f2f2',
+  },
+  button: {
+    marginTop: 30,
+    backgroundColor: '#4CAF50',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
   },
 });
-export default AboutScreen;
 ```
 
-## SafeAreaView
+## 4. 오늘 할일 추가하기 (입력창, 리스트 등)
 
-- 화면상의 안전한 공간, 즉 상단 노치, 하단 홈바 등을 제외한 영역에 배치
-- SafeAreaView 로 배치되지 않으면 상단, 하단 기본 영역이 겹침
-- 옵션은 style
-
-## Alert
-
-```tsx
-import React from 'react';
-import {Alert, Button, SafeAreaView, StyleSheet, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View>
-        <Button
-          title="버튼"
-          onPress={() => {
-            Alert.alert('반가워요');
-          }}
-        />
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-- 기본형식
-
-```tsx
-Alert.alert(
-  title: string,  // 알림 제목
-  message?: string // 알림 본문 (생략가능)
-  buttons?: AlertButton[], // 버튼들의 배열
-  options?: AlertOptions  // 추가 설정
-)
-```
-
-- 일반적인 Alert
-
-```tsx
-<Button
-  title="버튼"
-  onPress={() => {
-    Alert.alert('반가워요', '메시지입니다.', [
-      {text: '확인', onPress: () => console.log('반가워')},
-    ]);
-  }}
-/>
-```
-
-- 일반적인 Alert 확인, 취소 버튼 처리
-
-```tsx
-<Button
-  title="버튼"
-  onPress={() => {
-    Alert.alert('반가워요', '메시지입니다.', [
-      {
-        text: '확인',
-        style: 'default',
-        onPress: () => console.log('확인이에요'),
-      },
-      {
-        text: '등록',
-        style: 'destructive',
-        onPress: () => console.log('등록이에요'),
-      },
-      {
-        text: '취소',
-        style: 'cancel',
-        onPress: () => console.log('취소입니다.'),
-      },
-    ]);
-  }}
-/>
-```
-
-## Modal
-
-- 팝업창
-- visible, transparent, animationType : 팝업보임(useState활용), 배경투명, 모션(slide,fade,none)
+- KeyboardAvoidingView
+  - 키보드가 화면에 올라올 때 입력창이나 UI 요소가 키보드에 가리지 않도록 자동으로 레이아웃을 조절해줌.
+  - behavior, style
 
 ```tsx
 import React, {useState} from 'react';
 import {
   Alert,
-  Button,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {TextInput} from 'react-native-gesture-handler';
+
+export default function ProfileScreen() {
+  // 입력중인 할일 state
+  const [task, setTask] = useState('');
+  // 할일 목록 state
+  const [taskList, setTaskList] = useState<string[]>([]);
+  // 할일 추가 핸들러
+  const handleAddTask = () => {
+    if (task.trim() === '') {
+      Alert.alert('할일을 입력하세요.');
+      return;
+    }
+    setTaskList(prev => [...taskList, task]);
+    setTask('');
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={[styles.container, styles.view]}>
+          <Text style={styles.title}>🎁 오늘할일</Text>
+          {/* 할일 입력 */}
+          <View style={styles.inputRow}>
+            <TextInput
+              style={styles.input}
+              value={task}
+              onChangeText={setTask}
+              placeholder="할일을 입력해주세요."
+            />
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={() => handleAddTask()}>
+              <Text style={styles.addButtonText}>추가</Text>
+            </TouchableOpacity>
+          </View>
+          {/* 할일 목록 */}
+          <ScrollView style={styles.list}>
+            {taskList.map((item, index) => (
+              <Text key={index} style={styles.taskItem}>
+                - {item}
+              </Text>
+            ))}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  view: {
+    width: '100%',
+    padding: 24,
+    paddingTop: 50,
+    backgroundColor: '#f0f4f8',
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 20,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    marginBottom: 20,
+  },
+  input: {
+    flex: 1,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+  addButton: {
+    backgroundColor: '#4CAF50',
+    marginLeft: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    justifyContent: 'center',
+  },
+  addButtonText: {
+    color: 'white',
+    fontSize: 16,
+  },
+  list: {
+    flex: 1,
+    marginTop: 10,
+  },
+  taskItem: {
+    width: '100%',
+    backgroundColor: 'white',
+    borderRadius: 8,
+    fontSize: 16,
+    marginBottom: 12,
+    padding: 10,
+  },
+});
+```
+
+## 5. 팝업창 만들어보기
+
+```tsx
+import React, {useState} from 'react';
+import {
   Modal,
   SafeAreaView,
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  const [isVisible, setIsVisible] = useState(false);
-  return (
-    <SafeAreaView style={styles.container}>
-      <View>
-        <Button
-          title="버튼"
-          onPress={() => {
-            Alert.alert('모달창', '모달창보기 예제입니다.', [
-              {
-                text: '모달보기',
-                style: 'default',
-                onPress: () => setIsVisible(true),
-              },
-            ]);
-          }}
-        />
-      </View>
-
-      <Modal visible={isVisible} transparent={false} animationType="fade">
-        <View>
-          <Text>안녕하세요.</Text>
-          <Button title="창닫기" onPress={() => setIsVisible(false)} />
-        </View>
-      </Modal>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-## StatusBar
-
-- 상단 상태바의 스타일 조정
-- backgroundColor, barStyle : 배경색과 아이콘 색상(dark-content, light-content, default)
-- iOS 는 제외
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StatusBar, StyleSheet, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar backgroundColor={'hotpink'} barStyle={'default'} />
-      <View>
-        <Text>About 내용</Text>
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-## Pressable
-
-- 사용자 터치관련한 기능 (관련기능 Button, TouchableOpacity)
-- onPress, onPressIn, onPressOut, style : 누를때, 누르기 시작시, 손을 뗄때, 스타일
-
-```tsx
-import React from 'react';
-import {
+  TouchableOpacity,
   Alert,
-  Pressable,
-  SafeAreaView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
 } from 'react-native';
 
-const AboutScreen = (): JSX.Element => {
+export default function ProfileScreen() {
+  // modal 보이기 state
+  const [modalVisible, setModalVisible] = useState(false);
+
+  // 확인 기능
+  const handleConfirm = () => {
+    setModalVisible(false);
+    Alert.alert('안내보기 확인', '안내를 읽어주셔서 감사합니다.');
+  };
   return (
     <SafeAreaView style={styles.container}>
-      <View>
-        <Text>About 내용</Text>
-        <Pressable
-          onPress={() => console.log('onPress')}
-          onPressIn={() => console.log('onPressIn')}
-          onPressOut={() => console.log('onPressOut')}
-          style={({pressed}) => ({
-            backgroundColor: pressed ? 'red' : 'green',
-            padding: 10,
-          })}>
-          <Text>버튼</Text>
-        </Pressable>
+      <View style={[styles.container, styles.view]}>
+        <TouchableOpacity
+          style={styles.openButton}
+          onPress={() => setModalVisible(true)}>
+          <Text style={styles.openButtonText}>🎑 안내보기</Text>
+        </TouchableOpacity>
+
+        <Modal transparent visible={modalVisible}>
+          <View style={styles.modalBackground}>
+            <View style={styles.modalBox}>
+              <Text style={styles.modalTitle}>🎉개인정보 안내</Text>
+              <Text style={styles.modalContent}>
+                이 앱은 사용자 정보를 저장하지 않습니다.
+              </Text>
+              <View style={styles.buttonRow}>
+                <TouchableOpacity
+                  style={[styles.modalButton, {backgroundColor: '#b62424'}]}
+                  onPress={() => setModalVisible(false)}>
+                  <Text style={{color: '#2e2525'}}>닫기</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalButton, {backgroundColor: '#4caf50'}]}
+                  onPress={() => handleConfirm()}>
+                  <Text style={{color: '#fff'}}>확인</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
     </SafeAreaView>
   );
-};
-// css
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    alignItems: 'center',
   },
-  viewStyle: {
+  view: {
+    width: '100%',
+    backgroundColor: 'white',
+  },
+  openButton: {
+    backgroundColor: '#2196F3',
+    padding: 14,
+    borderRadius: 10,
+  },
+  openButtonText: {
+    fontSize: 18,
+    color: '#fff',
+  },
+  modalBackground: {
     flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-## ActivityIndicator
-
-- 로딩 컴포넌트
-- size, color : 크기는 "large", "small"
-
-```tsx
-import React, {useEffect, useState} from 'react';
-import {
-  ActivityIndicator,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  // 로딩 플래그
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 3000);
-
-    // 클린업
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-  return (
-    <SafeAreaView style={styles.container}>
-      <View>
-        <Text>About 내용</Text>
-        {loading ? (
-          <>
-            <ActivityIndicator size={'large'} color={'hotpink'} />
-            <Text>로딩중....</Text>
-          </>
-        ) : (
-          <Text>로딩완료</Text>
-        )}
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewStyle: {
-    flex: 1,
-  },
-  input: {
-    borderWidth: 1,
-    padding: 10,
-    margin: 5,
-  },
-});
-export default AboutScreen;
-```
-
-## Switch
-
-- 토글 기능
-- value : 현재 useState 의 값(true/false)
-- onValueChange : 토글이 될 때마다 실행됨.
-- thumbColor : 버튼에 색상
-- trackColor : 배경에 색상
-
-```tsx
-import React, {useState} from 'react';
-import {SafeAreaView, StyleSheet, Switch, Text, View} from 'react-native';
-
-const AboutScreen = (): JSX.Element => {
-  // 토글에서 관리될 state
-  const [isEnabled, setIsEnabled] = useState(false);
-  return (
-    <SafeAreaView
-      style={[
-        styles.container,
-        {backgroundColor: isEnabled ? '#000000' : '#ffffff'},
-      ]}>
-      <View style={styles.viewContainer}>
-        <Text style={[styles.text, {color: isEnabled ? '#ffffff' : '#000000'}]}>
-          {isEnabled ? '다크 모드입니다' : '라이트 모드입니다.'}
-        </Text>
-        <Switch
-          value={isEnabled}
-          onValueChange={val => setIsEnabled(val)}
-          thumbColor={'#ff0000'}
-          trackColor={{false: 'hotpink', true: 'yellow'}}
-        />
-      </View>
-    </SafeAreaView>
-  );
-};
-// css
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  viewContainer: {
-    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  text: {
+  modalBox: {
+    backgroundColor: 'white',
+    padding: 25,
+    borderRadius: 12,
+    width: '80%',
+    alignItems: 'center',
+  },
+  modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  modalContent: {
+    fontSize: 16,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    marginHorizontal: 5,
   },
 });
-export default AboutScreen;
 ```
 
-## Picker
-
-- 드롭다운 (리스트)
-- https://docs.expo.dev/versions/latest/sdk/picker/
-
-```bash
-npm i @react-native-picker/picker
-```
-
-```bash
-npm start
-```
-
-```bash
-a
-```
-
-- selectedValue : 선택값
-- onValueChange : 값이 바뀔때 마다 실행
-- mode : 스타일 ("dialog", "dropdown")
-- enabled : 비활성 여부
-- `<Picker.Item label="사과" value={'apple'} />`
+## 6. FlatList 응용해보기
 
 ```tsx
-import {Picker} from '@react-native-picker/picker';
-import React, {useState} from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import React, {useRef, useState} from 'react';
+import {
+  View,
+  Text,
+  SafeAreaView,
+  StyleSheet,
+  Dimensions,
+  FlatList,
+  Image,
+} from 'react-native';
 
-const AboutScreen = (): JSX.Element => {
-  // 초기 선택된 목록관련 state
-  const [selected, setSelected] = useState<string>('banana');
+// 현재 화면의 가로너비를 가져오기
+const {width} = Dimensions.get('window');
+
+// 외부에서 데이터를 가져옮
+const datas = [
+  {id: '1', uri: 'https://i.pravatar.cc/400'},
+  {id: '2', uri: 'https://i.pravatar.cc/400'},
+  {id: '3', uri: 'https://i.pravatar.cc/400'},
+];
+
+export default function ProfileScreen() {
+  // 몇번째 이미지가 보여지는 관리 state
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // 필요에 의해서 만약 FlatList 에 접근하는 경우라면
+  const flatListRef = useRef<FlatList>(null);
+
+  // 목록 표현(사진을 한개, 한개씩 어떻게 보여줄지를 정의한다.)
+  const renderItem = ({item}: {item: {uri: string; id: string}}) => (
+    <Image source={{uri: item.uri}} style={styles.image} />
+  );
+  // 스크롤 할때 마다 처리 됨.
+  const handleScroll = (event: any) => {
+    // 몇번째 슬라이드인지 파악하기 위한 용도로 활용
+    const index = Math.round(event.nativeEvent.contentOffset.x / width);
+    setCurrentIndex(index);
+  };
   return (
     <SafeAreaView style={styles.container}>
-      <View>
-        <Text>목록에서 선택하시오.</Text>
-        <View>
-          <Picker
-            selectedValue={selected}
-            onValueChange={itemValue => setSelected(itemValue)}
-            mode="dialog">
-            <Picker.Item label="사과" value={'apple'} />
-            <Picker.Item label="바나나" value={'banana'} />
-            <Picker.Item label="배" value={'bae'} />
-            <Picker.Item label="참외" value={'melon'} />
-          </Picker>
+      <View style={[styles.container, {width: '100%'}]}>
+        <FlatList
+          ref={flatListRef}
+          data={datas}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={handleScroll}
+        />
+
+        <View style={styles.indicateRow}>
+          {datas.map((_, index) => (
+            <View
+              key={index}
+              style={[styles.dot, currentIndex === index && styles.activeDot]}
+            />
+          ))}
         </View>
-        <Text style={{color: 'red'}}>선택한 과일: {selected}</Text>
       </View>
     </SafeAreaView>
   );
-};
-// css
+}
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    alignItems: 'center',
+  },
+  image: {
+    width: width, // 사진은 화면 가로 크기만큼
+    height: 300, // 높이는 300으로 고정
+    resizeMode: 'cover', // 사진이 잘 안리게 채워요
+  },
+  indicateRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 20,
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#ccc',
+    marginHorizontal: 5,
+  },
+  activeDot: {
+    backgroundColor: 'hotpink',
   },
 });
-export default AboutScreen;
 ```
 
-# 상식
+## 7. AsyncStorage 로 저장 및 읽어오기
 
-## `i18n` 에 대한 상식
+- 설치 (앱을 껐다가 켜도 데이터를 유지 목적)
 
-- 국제화를 의미하는 약어
-- 앱이나 웹사이트에서 여러 언어를 지원하기 위한 기술/방식
-- Internationalization → I + 18글자 + N = i18n
-- react-i18next i18next i18next-browser-languagedetector 등
-- react-native-localize (기기 언어 감지용)
+```bash
+npm install @react-native-async-storage/async-storage
+```
+
+### 7.1. 기본 예제
+
+```tsx
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, {useEffect, useState} from 'react';
+import {
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  Alert,
+} from 'react-native';
+
+export default function ProfileScreen() {
+  const [name, setName] = useState('');
+  // 저장하기
+  const handleSave = async () => {
+    try {
+      await AsyncStorage.setItem('user_name', name);
+      Alert.alert('저장성공');
+    } catch (error) {
+      console.log('저장오류', error);
+    }
+  };
+
+  // 데이터 읽어오기
+  const loadData = async () => {
+    try {
+      const result = await AsyncStorage.getItem('user_name');
+      console.log('불러오기 : ', result);
+      if (result !== null) {
+        setName(result);
+        Alert.alert('불러오기 성공');
+      }
+    } catch (error) {
+      console.log('불러오기 오류', error);
+    }
+  };
+
+  // 마운트 시 읽어오기
+  useEffect(() => {
+    loadData();
+  }, []);
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={[styles.container, {width: '100%'}]}>
+        <Text>간단 저장 및 읽어오기</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="이름입력"
+          value={name}
+          onChangeText={setName}
+        />
+        <Button title="이름저장" onPress={() => handleSave()} />
+        <Text>저장된 이름 : {name}</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  input: {
+    borderWidth: 3,
+    padding: 10,
+  },
+});
+```
+
+### 7.2. 응용 예제
+
+```tsx
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, {useEffect, useState} from 'react';
+import {
+  Alert,
+  FlatList,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  TouchableOpacity, // 수정: react-native에서 import
+} from 'react-native';
+
+// 저장 키 (상수화 추천)
+const STORAGE_KEY = '@tasks2';
+
+type Task = {
+  id: string;
+  title: string;
+};
+
+export default function ProfileScreen() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [input, setInput] = useState('');
+
+  // 📌 화면 렌더용 항목
+  const renderItem = ({item}: {item: Task}) => (
+    <View style={styles.taskItem}>
+      <Text style={styles.taskText}> {item.title}</Text>
+      <TouchableOpacity
+        style={styles.deleteButton}
+        onPress={() => handleDelete(item.id)}>
+        <Text style={styles.deleteText}>삭제</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  // ✅ 할 일 추가
+  const handleAdd = () => {
+    if (input.trim() === '') {
+      Alert.alert('입력 오류', '할 일을 입력해주세요!');
+      return;
+    }
+
+    const newTask: Task = {
+      id: Date.now().toString(),
+      title: input.trim(),
+    };
+
+    setTasks(prev => [...prev, newTask]);
+    setInput('');
+  };
+
+  // ✅ 할 일 삭제
+  const handleDelete = (id: string) => {
+    Alert.alert('삭제 확인', '정말 삭제할까요?', [
+      {text: '취소', style: 'cancel'},
+      {
+        text: '삭제',
+        style: 'destructive',
+        onPress: () => {
+          setTasks(prev => prev.filter(task => task.id !== id));
+        },
+      },
+    ]);
+  };
+
+  // ✅ 데이터 불러오기
+  const loadTask = async () => {
+    try {
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      if (stored === null) {
+        return;
+      }
+
+      console.log('뭐니 ? ', stored);
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setTasks(parsed);
+        } else {
+          console.warn('저장된 데이터 형식이 올바르지 않습니다.');
+        }
+      } catch (err) {
+        console.error('JSON 파싱 오류:', err);
+      }
+    } catch (error) {
+      console.error('데이터 불러오기 실패:', error);
+    }
+  };
+
+  // ✅ 데이터 저장하기
+  useEffect(() => {
+    const saveTask = async () => {
+      try {
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (error) {
+        console.error('데이터 저장 실패:', error);
+      }
+    };
+    saveTask();
+  }, [tasks]);
+
+  // ✅ 마운트 시 데이터 불러오기
+  useEffect(() => {
+    loadTask();
+  }, []);
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={[styles.container, {width: '100%'}]}>
+        <Text style={styles.title}>🖼 저장 되는 할일 목록</Text>
+
+        <FlatList
+          data={tasks}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          ListEmptyComponent={
+            <View style={{alignItems: 'center', marginTop: 20}}>
+              <Text style={{color: 'gray'}}>할 일이 없어요.</Text>
+            </View>
+          }
+        />
+
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.input}
+            placeholder="할 일을 입력해주세요."
+            value={input}
+            onChangeText={setInput}
+          />
+          <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
+            <Text style={styles.addText}>추가</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 20,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 14,
+  },
+  taskItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderColor: '#eee',
+  },
+  taskText: {
+    fontSize: 16,
+  },
+  deleteButton: {
+    backgroundColor: '#ff4d4d',
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+  },
+  deleteText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    marginTop: 20,
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 16,
+  },
+  addButton: {
+    backgroundColor: '#4CAF50',
+    marginLeft: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    justifyContent: 'center',
+  },
+  addText: {
+    color: 'white',
+    fontWeight: '600',
+  },
+});
+```
