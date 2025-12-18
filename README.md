@@ -1,58 +1,310 @@
-# 컴포넌트 응용 화면 구성
+# Supabase
 
-- `/src/screens/ProfileScreen.tsx 파일` 생성
+- 우리가 Next 의 서버액션을 쓰다보니, ssr 을 기준으로 작업
+- Reacte Native 는 클라이언트입니다.
 
-```tsx
-import React from 'react';
-import {SafeAreaView, Text, View} from 'react-native';
+- supabase 기존 테이블 사용(`todos`)
 
-function ProfileScreen() {
-  return (
-    <SafeAreaView>
-      <View>
-        <Text>Profile Screen</Text>
-      </View>
-    </SafeAreaView>
-  );
+## 타입스크립트를 위한 `타입 참조`
+
+- 이전 프로젝트에서 `package.json` 에 내용으로 `생성한 파일을 복사`해서 사용
+
+```json
+"generate-types": "npx supabase gen types typescript --project-id 프로젝트아이디 --schema public >  src/types/types_db.ts"
+```
+
+```bash
+npm run generate-types
+```
+
+- 생성되어진 `src/types/types_db.ts` 파일을 이용해서 진행할 예정
+
+## Supabase 타입정의 파일
+
+- `/src/types/types_db.ts 생성`
+
+## npm 설치 (버전주의)
+
+```bash
+npm install @supabase/supabase-js@2.39.5
+```
+
+```bash
+npm install react-native-url-polyfill
+```
+
+## .env 에 대해서
+
+### 1. 기존 프로젝트에서는 이미 env 가 셋팅되어 있음.
+
+- npx create-next-app@latest 프로젝트 생성(Next)
+
+```env
+NEXT_PUBLIC_SUPABASE_URL = 문자열;
+```
+
+```ts
+process.env.NEXT_PUBLIC_SUPABASE_URL;
+```
+
+- npm create vite@latest 프로젝트 생성(React Vite)
+
+```env
+VITE_SUPABASE_URL=문자열
+```
+
+```ts
+import.meta.env.VITE_SUPABASE_URL;
+```
+
+- npx create-react-app 프로젝트 생성(React CRA)
+
+```env
+REACT_APP_SUPABASE_URL=문자열
+```
+
+```ts
+process.env.REACT_APP_SUPABASE_URL;
+```
+
+### 2. React Native 는 개발자가 직접 셋팅하여아 함.
+
+- babel.config.js 수정 및 추가 필요
+- npm 도 추가설정
+- 사용법도 별도 진행
+
+### 3. env 셋팅 방법
+
+```bash
+npm install react-native-config
+```
+
+- /android/app/build.gradle
+- `app 경로 꼭 확인`
+- 아래 문장을 추가한다.
+
+```txt
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+```
+
+- / 에 .env 파일을 생성
+
+```env
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-anon-public-key
+```
+
+- `/src/types/react-native-config.d.ts` 파일 생성
+
+```ts
+// types/react-native-config.d.ts
+declare module 'react-native-config' {
+  interface Env {
+    SUPABASE_URL: string;
+    SUPABASE_ANON_KEY: string;
+  }
+
+  const Config: Env;
+  export default Config;
 }
-
-export default ProfileScreen;
 ```
 
-- /src/navigations/ScreenStackNavigator.tsx 수정
+## Supabase 를 위한 폴더 및 파일 생성
 
-```tsx
-import {createStackNavigator} from '@react-navigation/stack';
-import React from 'react';
-import HomeScreen from '../screens/HomeScreen';
-import AboutScreen from '../screens/AboutScreen';
-import WebViewScreen from '../screens/WebViewScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+- `/src/lib/supabase 폴더` 생성
+- `/src/lib/supabase/client.ts 파일` 생성
 
-const ScreenStackNavigator = () => {
-  // screen 스택에 대한 정보관리
-  // 관례상 변수명을 Stack 으로 한다.(참조)
-  const Stack = createStackNavigator();
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="Home" component={HomeScreen} />
-      <Stack.Screen name="About" component={AboutScreen} />
-      <Stack.Screen name="WebView" component={WebViewScreen} />
-      <Stack.Screen name="Profile" component={ProfileScreen} />
-    </Stack.Navigator>
-  );
+```ts
+import 'react-native-url-polyfill/auto'; // 무조건 첫줄
+
+import Config from 'react-native-config';
+import {createClient} from '@supabase/supabase-js';
+import {Database} from '../../types/types_db';
+
+export const supabase = createClient<Database>(
+  Config.SUPABASE_URL,
+  Config.SUPABASE_ANON_KEY,
+);
+```
+
+## Supabase CRUD API 파일 만들기
+
+- `/src/api/todos-api.ts 파일` 생성
+
+```ts
+import {supabase} from '../lib/supabase/client';
+import {Database} from '../types/types_db';
+import 'react-native-get-random-values';
+import {v4 as uuidv4} from 'uuid';
+
+export type TodosRow = Database['public']['Tables']['todos']['Row'];
+export type TodosRowInsert = Database['public']['Tables']['todos']['Insert'];
+export type TodosRowUpdate = Database['public']['Tables']['todos']['Update'];
+
+// Read
+export const getTodos = async () => {
+  let {data, error, status} = await supabase
+    .from('todos')
+    .select('*')
+    .order('id', {ascending: false});
+
+  if (error) {
+    console.log(error.message);
+    return;
+  }
+  return {data, error, status} as {
+    data: TodosRow[] | null;
+    error: Error | null;
+    status: number;
+  };
 };
+// Create
+export const createTodo = async (title: string) => {
+  const {data, error, status} = await supabase
+    .from('todos')
+    .insert([
+      {
+        title: title,
+        contents: JSON.stringify([]),
+        start_date: new Date().toISOString(),
+        end_date: new Date().toISOString(),
+        user_id: uuidv4(), // 로그인 사용자 정보
+        user_email: '', // 로그인 사용자 정보
+      },
+    ])
+    .select()
+    .single();
 
-export default ScreenStackNavigator;
+  if (error) {
+    console.log(error.message);
+    return;
+  }
+
+  return {data, error, status};
+};
+// Update
+export const updateTodo = async (id: number, title: string) => {
+  const {data, error, status} = await supabase
+    .from('todos')
+    .update({
+      title: title,
+    })
+    .eq('id', id)
+    .select()
+    .single();
+  return {data, error, status} as {
+    data: TodosRow | null;
+    error: Error | null;
+    status: number;
+  };
+};
+// Delete
+export const deleteTodo = async (id: number) => {
+  const {data, error} = await supabase.from('todos').delete().eq('id', id);
+  if (error) {
+    console.log(error.message);
+    return {error};
+  }
+  return {data};
+};
 ```
 
-- /src/screens/HomeScreen.tsx
+## Supabase 테이틀 출력하기 (Read)
+
+- /src/screens/HomeScreen.tsx 적용
 
 ```tsx
-import React from 'react';
-import {Button, SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {
+  Alert,
+  Button,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {
+  createTodo,
+  deleteTodo,
+  getTodos,
+  TodosRow,
+  updateTodo,
+} from '../api/todos-api';
+import {TextInput} from 'react-native-gesture-handler';
 
 const HomeScreen = ({navigation}: {navigation: any}): JSX.Element => {
+  // 전체 목록 state
+  const [todos, setTodos] = useState<TodosRow[]>([]);
+  // 수정 관련 state
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+
+  // 새글 관련 state
+  const [newTitle, setNewTitle] = useState('');
+
+  // 전체 목록 가져오기
+  const fetchGetTodos = async () => {
+    const result = await getTodos();
+    if (!result) {
+      console.log('데이터 호출 실패');
+      return;
+    }
+    const {data, error, status} = result;
+    if (error) {
+      console.log('Error : ', error.message);
+      return;
+    }
+    if (data) {
+      console.log(status);
+      setTodos(data);
+    }
+  };
+
+  // 목록 삭제하기
+  const handleDelete = async (id: number) => {
+    const {data} = await deleteTodo(id);
+    console.log(data);
+    // 전체 목록 다시 받기
+    fetchGetTodos();
+  };
+
+  // 제목 업데이트
+  const handleEdit = async (id: number) => {
+    if (editTitle.trim() === '') {
+      Alert.alert('제목을 입력하세요.');
+      return;
+    }
+
+    const {data, error, status} = await updateTodo(id, editTitle);
+    console.log(data);
+    setEditId(null);
+    setEditTitle('');
+    Alert.alert('제목이 수정되었습니다');
+    fetchGetTodos();
+  };
+  // 새글 추가
+  const handleAdd = async () => {
+    if (newTitle.trim() === '') {
+      Alert.alert('제목을 입력하세요.');
+      return;
+    }
+    const result = await createTodo(newTitle);
+
+    if (!result) {
+      Alert.alert('입력에 실패했습니다.');
+      return;
+    }
+    const {data, error, status} = result;
+    console.log(data);
+    setNewTitle('');
+    fetchGetTodos();
+  };
+
+  useEffect(() => {
+    fetchGetTodos();
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <View>
@@ -70,6 +322,67 @@ const HomeScreen = ({navigation}: {navigation: any}): JSX.Element => {
           onPress={() => navigation.navigate('Profile')}
         />
       </View>
+      {/* 추가 */}
+      <View style={[styles.inputArea, {marginTop: 20}]}>
+        <TextInput
+          style={styles.input}
+          value={newTitle}
+          onChangeText={setNewTitle}
+        />
+        <Button title="추가" color={'#0b72e0'} onPress={() => handleAdd()} />
+      </View>
+      {/* 목록 */}
+      <ScrollView style={styles.todoList}>
+        {todos.map(item => (
+          <View key={item.id} style={styles.todoCard}>
+            {editId === item.id ? (
+              <>
+                <TextInput
+                  style={styles.input}
+                  value={editTitle}
+                  onChangeText={setEditTitle}
+                />
+                <View style={styles.todoButtons}>
+                  <Button
+                    title="저장"
+                    color={'#0b72e0'}
+                    onPress={() => handleEdit(item.id)}
+                  />
+                  <Button
+                    title="취소"
+                    color={'#cb05ee'}
+                    onPress={() => {
+                      setEditId(null);
+                      setEditTitle('');
+                    }}
+                  />
+                </View>
+              </>
+            ) : (
+              <>
+                <Text style={styles.todoTitle}>
+                  {item.title ? item.title : 'NoTitle'}
+                </Text>
+                <View style={styles.todoButtons}>
+                  <Button
+                    title="수정"
+                    color={'#4caf50'}
+                    onPress={() => {
+                      setEditId(item.id);
+                      setEditTitle(item.title || '');
+                    }}
+                  />
+                  <Button
+                    title="삭제"
+                    color={'#f44336'}
+                    onPress={() => handleDelete(item.id)}
+                  />
+                </View>
+              </>
+            )}
+          </View>
+        ))}
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -78,888 +391,42 @@ const HomeScreen = ({navigation}: {navigation: any}): JSX.Element => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#fff',
+  },
+  todoList: {
+    flex: 1,
+  },
+  todoCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 10,
+    marginBottom: 12,
+    elevation: 2,
+  },
+  todoTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  todoButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: 8,
+    gap: 10,
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 8,
+    marginRight: 8,
+  },
+  inputArea: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
   },
 });
 
 export default HomeScreen;
-```
-
-```bash
-npm start
-a
-```
-
-# 컴포넌트 기본 구성
-
-## 1. 기본 화면 구성은 SafeAreaView 부터 셋팅하자.
-
-```tsx
-import React from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-
-function ProfileScreen() {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View>
-        <Text>Profile Screen</Text>
-      </View>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  // 전체 너비 차지
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-});
-
-export default ProfileScreen;
-```
-
-## 2. 프로필 스크린 만들어보기
-
-```tsx
-import React, {useState} from 'react';
-import {Alert} from 'react-native';
-import {
-  Button,
-  Image,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-
-function ProfileScreen() {
-  const [name, setName] = useState('');
-  const [introduce, setIntroduce] = useState('');
-  const [submitted, setSubmmited] = useState(false);
-
-  const handlePress = () => {
-    if (name.trim() === '' || introduce.trim() === '') {
-      Alert.alert('입력 오류', '이름과 소개를 입력해주세요.', [{text: '확인'}]);
-      return;
-    }
-    setSubmmited(true);
-    Alert.alert('환영합니다.', `${name}님 환영합니다.`, [{text: '확인'}]);
-  };
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.container, {width: '100%'}]}>
-        {/* 로컬 이미지는 require 사용 */}
-        <Image
-          source={{uri: 'https://picsum.photos/200/300?random=1'}}
-          style={styles.image}
-        />
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholder="이름을 입력하세요."
-        />
-        <TextInput
-          style={styles.input}
-          value={introduce}
-          onChangeText={setIntroduce}
-          multiline
-          placeholder="자기소개를 입력하세요."
-        />
-        <Button title="나의 프로필" onPress={handlePress} />
-
-        {submitted && (
-          <View style={styles.resultBox}>
-            <Text style={styles.resultText}>{name}</Text>
-            <Text style={styles.resultText}>{introduce}</Text>
-          </View>
-        )}
-      </View>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  // 전체 너비 차지
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  image: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: '#ccc',
-  },
-  input: {
-    width: '90%',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 15,
-    backgroundColor: '#fff',
-  },
-  resultBox: {
-    marginTop: 30,
-    alignItems: 'center',
-  },
-  resultText: {
-    fontSize: 16,
-    marginTop: 5,
-    color: '#333',
-  },
-});
-
-export default ProfileScreen;
-```
-
-## 3. 오늘 할일 체크 리스트 만들기
-
-```tsx
-import React, {useState} from 'react';
-import {
-  FlatList,
-  SafeAreaView,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-
-type Task = {
-  id: string;
-  title: string;
-  done: boolean;
-};
-
-export default function ProfileScreen() {
-  // 할일 데이터 state
-  const [tasks, setTasks] = useState<Task[]>([
-    {id: '1', title: '아침 먹기', done: true},
-    {id: '2', title: '점심 먹기', done: false},
-    {id: '3', title: '저녁 먹기', done: false},
-  ]);
-
-  // 할일 목록중  state의 done 변경
-  const toggleSwitch = (id: string) => {
-    setTasks(prev =>
-      prev.map(item => (item.id === id ? {...item, done: !item.done} : item)),
-    );
-  };
-
-  const renderItem = ({item}: {item: Task}) => (
-    <View style={styles.itemRow}>
-      <Text style={[styles.itemText, item.done && styles.checkedText]}>
-        {item.done ? '✔' : '✘'} {item.title}
-      </Text>
-      <Switch
-        value={item.done}
-        onValueChange={() => toggleSwitch(item.id)}
-        thumbColor={item.done ? 'orange' : 'gray'}
-        trackColor={{false: '#ccc', true: 'green'}}
-      />
-    </View>
-  );
-
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.viewContainer}>
-        <Text style={styles.title}>할일체크리스트</Text>
-        {/* 목록 출력 */}
-        <FlatList
-          data={tasks}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => Alert.alert('오늘도 화이팅하세요. ^^')}
-          onPressIn={() => console.log('onPressIn')}
-          onPressOut={() => console.log('onPressOut')}>
-          <Text style={styles.buttonText}>메시지 보내기</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
-  );
-}
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    width: '100%',
-  },
-  viewContainer: {
-    flex: 1,
-    width: '100%',
-    padding: 30,
-    backgroundColor: '#f2f2f2',
-  },
-  title: {
-    fontSize: 22,
-    marginBottom: 20,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  itemRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    backgroundColor: '#fff',
-    borderRadius: 8,
-  },
-  itemText: {
-    fontSize: 18,
-  },
-  checkedText: {
-    textDecorationLine: 'line-through',
-    color: 'gray',
-  },
-  separator: {
-    height: 5,
-    backgroundColor: '#f2f2f2',
-  },
-  button: {
-    marginTop: 30,
-    backgroundColor: '#4CAF50',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-  },
-});
-```
-
-## 4. 오늘 할일 추가하기 (입력창, 리스트 등)
-
-- KeyboardAvoidingView
-  - 키보드가 화면에 올라올 때 입력창이나 UI 요소가 키보드에 가리지 않도록 자동으로 레이아웃을 조절해줌.
-  - behavior, style
-
-```tsx
-import React, {useState} from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {TextInput} from 'react-native-gesture-handler';
-
-export default function ProfileScreen() {
-  // 입력중인 할일 state
-  const [task, setTask] = useState('');
-  // 할일 목록 state
-  const [taskList, setTaskList] = useState<string[]>([]);
-  // 할일 추가 핸들러
-  const handleAddTask = () => {
-    if (task.trim() === '') {
-      Alert.alert('할일을 입력하세요.');
-      return;
-    }
-    setTaskList(prev => [...taskList, task]);
-    setTask('');
-  };
-
-  return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView
-        style={{flex: 1}}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <View style={[styles.container, styles.view]}>
-          <Text style={styles.title}>🎁 오늘할일</Text>
-          {/* 할일 입력 */}
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.input}
-              value={task}
-              onChangeText={setTask}
-              placeholder="할일을 입력해주세요."
-            />
-            <TouchableOpacity
-              style={styles.addButton}
-              onPress={() => handleAddTask()}>
-              <Text style={styles.addButtonText}>추가</Text>
-            </TouchableOpacity>
-          </View>
-          {/* 할일 목록 */}
-          <ScrollView style={styles.list}>
-            {taskList.map((item, index) => (
-              <Text key={index} style={styles.taskItem}>
-                - {item}
-              </Text>
-            ))}
-          </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  view: {
-    width: '100%',
-    padding: 24,
-    paddingTop: 50,
-    backgroundColor: '#f0f4f8',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    marginBottom: 20,
-  },
-  input: {
-    flex: 1,
-    backgroundColor: 'white',
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#ccc',
-  },
-  addButton: {
-    backgroundColor: '#4CAF50',
-    marginLeft: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    justifyContent: 'center',
-  },
-  addButtonText: {
-    color: 'white',
-    fontSize: 16,
-  },
-  list: {
-    flex: 1,
-    marginTop: 10,
-  },
-  taskItem: {
-    width: '100%',
-    backgroundColor: 'white',
-    borderRadius: 8,
-    fontSize: 16,
-    marginBottom: 12,
-    padding: 10,
-  },
-});
-```
-
-## 5. 팝업창 만들어보기
-
-```tsx
-import React, {useState} from 'react';
-import {
-  Modal,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-
-export default function ProfileScreen() {
-  // modal 보이기 state
-  const [modalVisible, setModalVisible] = useState(false);
-
-  // 확인 기능
-  const handleConfirm = () => {
-    setModalVisible(false);
-    Alert.alert('안내보기 확인', '안내를 읽어주셔서 감사합니다.');
-  };
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.container, styles.view]}>
-        <TouchableOpacity
-          style={styles.openButton}
-          onPress={() => setModalVisible(true)}>
-          <Text style={styles.openButtonText}>🎑 안내보기</Text>
-        </TouchableOpacity>
-
-        <Modal transparent visible={modalVisible}>
-          <View style={styles.modalBackground}>
-            <View style={styles.modalBox}>
-              <Text style={styles.modalTitle}>🎉개인정보 안내</Text>
-              <Text style={styles.modalContent}>
-                이 앱은 사용자 정보를 저장하지 않습니다.
-              </Text>
-              <View style={styles.buttonRow}>
-                <TouchableOpacity
-                  style={[styles.modalButton, {backgroundColor: '#b62424'}]}
-                  onPress={() => setModalVisible(false)}>
-                  <Text style={{color: '#2e2525'}}>닫기</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalButton, {backgroundColor: '#4caf50'}]}
-                  onPress={() => handleConfirm()}>
-                  <Text style={{color: '#fff'}}>확인</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </Modal>
-      </View>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  view: {
-    width: '100%',
-    backgroundColor: 'white',
-  },
-  openButton: {
-    backgroundColor: '#2196F3',
-    padding: 14,
-    borderRadius: 10,
-  },
-  openButtonText: {
-    fontSize: 18,
-    color: '#fff',
-  },
-  modalBackground: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalBox: {
-    backgroundColor: 'white',
-    padding: 25,
-    borderRadius: 12,
-    width: '80%',
-    alignItems: 'center',
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 12,
-  },
-  modalContent: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  modalButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    marginHorizontal: 5,
-  },
-});
-```
-
-## 6. FlatList 응용해보기
-
-```tsx
-import React, {useRef, useState} from 'react';
-import {
-  View,
-  Text,
-  SafeAreaView,
-  StyleSheet,
-  Dimensions,
-  FlatList,
-  Image,
-} from 'react-native';
-
-// 현재 화면의 가로너비를 가져오기
-const {width} = Dimensions.get('window');
-
-// 외부에서 데이터를 가져옮
-const datas = [
-  {id: '1', uri: 'https://i.pravatar.cc/400'},
-  {id: '2', uri: 'https://i.pravatar.cc/400'},
-  {id: '3', uri: 'https://i.pravatar.cc/400'},
-];
-
-export default function ProfileScreen() {
-  // 몇번째 이미지가 보여지는 관리 state
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  // 필요에 의해서 만약 FlatList 에 접근하는 경우라면
-  const flatListRef = useRef<FlatList>(null);
-
-  // 목록 표현(사진을 한개, 한개씩 어떻게 보여줄지를 정의한다.)
-  const renderItem = ({item}: {item: {uri: string; id: string}}) => (
-    <Image source={{uri: item.uri}} style={styles.image} />
-  );
-  // 스크롤 할때 마다 처리 됨.
-  const handleScroll = (event: any) => {
-    // 몇번째 슬라이드인지 파악하기 위한 용도로 활용
-    const index = Math.round(event.nativeEvent.contentOffset.x / width);
-    setCurrentIndex(index);
-  };
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.container, {width: '100%'}]}>
-        <FlatList
-          ref={flatListRef}
-          data={datas}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onScroll={handleScroll}
-        />
-
-        <View style={styles.indicateRow}>
-          {datas.map((_, index) => (
-            <View
-              key={index}
-              style={[styles.dot, currentIndex === index && styles.activeDot]}
-            />
-          ))}
-        </View>
-      </View>
-    </SafeAreaView>
-  );
-}
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  image: {
-    width: width, // 사진은 화면 가로 크기만큼
-    height: 300, // 높이는 300으로 고정
-    resizeMode: 'cover', // 사진이 잘 안리게 채워요
-  },
-  indicateRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 20,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#ccc',
-    marginHorizontal: 5,
-  },
-  activeDot: {
-    backgroundColor: 'hotpink',
-  },
-});
-```
-
-## 7. AsyncStorage 로 저장 및 읽어오기
-
-- 설치 (앱을 껐다가 켜도 데이터를 유지 목적)
-
-```bash
-npm install @react-native-async-storage/async-storage
-```
-
-### 7.1. 기본 예제
-
-```tsx
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, {useEffect, useState} from 'react';
-import {
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  Button,
-  Alert,
-} from 'react-native';
-
-export default function ProfileScreen() {
-  const [name, setName] = useState('');
-  // 저장하기
-  const handleSave = async () => {
-    try {
-      await AsyncStorage.setItem('user_name', name);
-      Alert.alert('저장성공');
-    } catch (error) {
-      console.log('저장오류', error);
-    }
-  };
-
-  // 데이터 읽어오기
-  const loadData = async () => {
-    try {
-      const result = await AsyncStorage.getItem('user_name');
-      console.log('불러오기 : ', result);
-      if (result !== null) {
-        setName(result);
-        Alert.alert('불러오기 성공');
-      }
-    } catch (error) {
-      console.log('불러오기 오류', error);
-    }
-  };
-
-  // 마운트 시 읽어오기
-  useEffect(() => {
-    loadData();
-  }, []);
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.container, {width: '100%'}]}>
-        <Text>간단 저장 및 읽어오기</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="이름입력"
-          value={name}
-          onChangeText={setName}
-        />
-        <Button title="이름저장" onPress={() => handleSave()} />
-        <Text>저장된 이름 : {name}</Text>
-      </View>
-    </SafeAreaView>
-  );
-}
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  input: {
-    borderWidth: 3,
-    padding: 10,
-  },
-});
-```
-
-### 7.2. 응용 예제
-
-```tsx
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, {useEffect, useState} from 'react';
-import {
-  Alert,
-  FlatList,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  TouchableOpacity, // 수정: react-native에서 import
-} from 'react-native';
-
-// 저장 키 (상수화 추천)
-const STORAGE_KEY = '@tasks2';
-
-type Task = {
-  id: string;
-  title: string;
-};
-
-export default function ProfileScreen() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [input, setInput] = useState('');
-
-  // 📌 화면 렌더용 항목
-  const renderItem = ({item}: {item: Task}) => (
-    <View style={styles.taskItem}>
-      <Text style={styles.taskText}> {item.title}</Text>
-      <TouchableOpacity
-        style={styles.deleteButton}
-        onPress={() => handleDelete(item.id)}>
-        <Text style={styles.deleteText}>삭제</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
-  // ✅ 할 일 추가
-  const handleAdd = () => {
-    if (input.trim() === '') {
-      Alert.alert('입력 오류', '할 일을 입력해주세요!');
-      return;
-    }
-
-    const newTask: Task = {
-      id: Date.now().toString(),
-      title: input.trim(),
-    };
-
-    setTasks(prev => [...prev, newTask]);
-    setInput('');
-  };
-
-  // ✅ 할 일 삭제
-  const handleDelete = (id: string) => {
-    Alert.alert('삭제 확인', '정말 삭제할까요?', [
-      {text: '취소', style: 'cancel'},
-      {
-        text: '삭제',
-        style: 'destructive',
-        onPress: () => {
-          setTasks(prev => prev.filter(task => task.id !== id));
-        },
-      },
-    ]);
-  };
-
-  // ✅ 데이터 불러오기
-  const loadTask = async () => {
-    try {
-      const stored = await AsyncStorage.getItem(STORAGE_KEY);
-      if (stored === null) {
-        return;
-      }
-
-      console.log('뭐니 ? ', stored);
-      try {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          setTasks(parsed);
-        } else {
-          console.warn('저장된 데이터 형식이 올바르지 않습니다.');
-        }
-      } catch (err) {
-        console.error('JSON 파싱 오류:', err);
-      }
-    } catch (error) {
-      console.error('데이터 불러오기 실패:', error);
-    }
-  };
-
-  // ✅ 데이터 저장하기
-  useEffect(() => {
-    const saveTask = async () => {
-      try {
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      } catch (error) {
-        console.error('데이터 저장 실패:', error);
-      }
-    };
-    saveTask();
-  }, [tasks]);
-
-  // ✅ 마운트 시 데이터 불러오기
-  useEffect(() => {
-    loadTask();
-  }, []);
-
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.container, {width: '100%'}]}>
-        <Text style={styles.title}>🖼 저장 되는 할일 목록</Text>
-
-        <FlatList
-          data={tasks}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          ListEmptyComponent={
-            <View style={{alignItems: 'center', marginTop: 20}}>
-              <Text style={{color: 'gray'}}>할 일이 없어요.</Text>
-            </View>
-          }
-        />
-
-        <View style={styles.inputRow}>
-          <TextInput
-            style={styles.input}
-            placeholder="할 일을 입력해주세요."
-            value={input}
-            onChangeText={setInput}
-          />
-          <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
-            <Text style={styles.addText}>추가</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 20,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 14,
-  },
-  taskItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderColor: '#eee',
-  },
-  taskText: {
-    fontSize: 16,
-  },
-  deleteButton: {
-    backgroundColor: '#ff4d4d',
-    paddingVertical: 4,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-  },
-  deleteText: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  inputRow: {
-    flexDirection: 'row',
-    marginTop: 20,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 16,
-  },
-  addButton: {
-    backgroundColor: '#4CAF50',
-    marginLeft: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    justifyContent: 'center',
-  },
-  addText: {
-    color: 'white',
-    fontWeight: '600',
-  },
-});
 ```
